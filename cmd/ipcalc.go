@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/ipcalc"
+	"github.com/wgzhao/lingbox/internal/ipcalc"
 	"golang.org/x/term"
 )
 

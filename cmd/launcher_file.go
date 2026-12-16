@@ -12,12 +12,12 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/launcher"
+	"github.com/wgzhao/lingbox/internal/launcher"
 )
 
 var launcherFileCmd = &cobra.Command{
 	Use:   "file [--] <path>...",
-	Short: "List ling-box actions for selected files",
+	Short: "List lingbox actions for selected files",
 	Long: `List the actions that apply to the selected files. This is the
 Script Filter behind the Alfred File Action and can be called directly to
 debug it:
@@ -39,7 +39,7 @@ var launcherActionCmd = &cobra.Command{
 		spec, _ := cmd.Flags().GetString("spec")
 		msg, err := runFileAction(spec)
 		if err != nil {
-			fmt.Fprintf(cmd.OutOrStdout(), "ling-box: %v\n", err)
+			fmt.Fprintf(cmd.OutOrStdout(), "lingbox: %v\n", err)
 			return
 		}
 		fmt.Fprintln(cmd.OutOrStdout(), msg)

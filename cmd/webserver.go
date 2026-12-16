@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/webserver"
+	"github.com/wgzhao/lingbox/internal/webserver"
 )
 
 var webserverCmd = &cobra.Command{

@@ -16,7 +16,7 @@ type ActionSpec struct {
 	Format string `json:"format,omitempty"`
 }
 
-// FileItems lists the ling-box actions that apply to the selected files.
+// FileItems lists the lingbox actions that apply to the selected files.
 func FileItems(paths []string) []Item {
 	var items []Item
 	for _, path := range paths {
@@ -59,7 +59,7 @@ func FileItems(paths []string) []Item {
 	}
 	if len(items) == 0 {
 		items = append(items, Item{
-			Title:    "No ling-box action for this selection",
+			Title:    "No lingbox action for this selection",
 			Subtitle: "Supported: .dbf, .json, .yaml, .csv, .md and images",
 			Valid:    false,
 		})

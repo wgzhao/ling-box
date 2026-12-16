@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shared helpers for the ling-box Alfred workflow scripts.
+# Shared helpers for the lingbox Alfred workflow scripts.
 # The caller must set WORKFLOW_DIR before sourcing this file.
 
 lingbox_override_invalid() {

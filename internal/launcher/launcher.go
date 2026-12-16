@@ -1,4 +1,4 @@
-// Package launcher exposes ling-box tools to launcher applications such as
+// Package launcher exposes lingbox tools to launcher applications such as
 // Alfred, uTools and Raycast.
 //
 // The package is deliberately presentation-only: it knows how to turn a

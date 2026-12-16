@@ -8,7 +8,7 @@ import (
 )
 
 // version is overridden at build time via
-// -ldflags "-X github.com/wgzhao/ling-box/cmd.version=<ver>".
+// -ldflags "-X github.com/wgzhao/lingbox/cmd.version=<ver>".
 var version = "dev"
 
 // helpTemplate places the author and repository info right after the
@@ -16,7 +16,7 @@ var version = "dev"
 const helpTemplate = `{{with (or .Long .Short)}}{{. | trimTrailingWhitespaces}}
 
 {{end}}Author: wgzhao
-Repository: https://github.com/wgzhao/ling-box
+Repository: https://github.com/wgzhao/lingbox
 
 {{if or .Runnable .HasSubCommands}}{{.UsageString}}{{end}}`
 

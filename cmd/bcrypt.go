@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/bcrypt"
+	"github.com/wgzhao/lingbox/internal/bcrypt"
 )
 
 var bcryptCmd = &cobra.Command{

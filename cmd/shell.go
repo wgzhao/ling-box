@@ -4,13 +4,13 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/shell"
+	"github.com/wgzhao/lingbox/internal/shell"
 )
 
 var shellCmd = &cobra.Command{
 	Use:   "shell",
 	Short: "Set up shell integration (lb alias, tab completion)",
-	Long: `Write ling-box's shell integration into your shell's rc file.
+	Long: `Write lingbox's shell integration into your shell's rc file.
 
 The integration adds an "lb" alias for lingbox and loads lingbox's tab
 completion script. It is stored between marker comments and rewritten in

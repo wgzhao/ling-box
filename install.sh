@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# ling-box (玲珑盒) installer
+# lingbox (玲珑盒) installer
 #
 # Detects the host OS/architecture, fetches the matching precompiled binary
 # from the latest GitHub release, and installs it.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/wgzhao/ling-box/master/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/wgzhao/lingbox/master/install.sh | bash
 #
 # Options:
 #   --install-dir <dir>   Install into <dir> (default: $LINGBOX_INSTALL_DIR,
@@ -23,17 +23,17 @@
 
 set -euo pipefail
 
-REPO="wgzhao/ling-box"
+REPO="wgzhao/lingbox"
 BIN_NAME="lingbox"
 
 usage() {
   cat <<'EOF'
-ling-box (玲珑盒) installer
+lingbox (玲珑盒) installer
 
 Detects the host OS/architecture, fetches the matching precompiled binary
 from the latest GitHub release, and installs it.
 
-Usage: curl -fsSL https://raw.githubusercontent.com/wgzhao/ling-box/master/install.sh | bash
+Usage: curl -fsSL https://raw.githubusercontent.com/wgzhao/lingbox/master/install.sh | bash
 
 Options:
   --install-dir <dir>   Install into <dir> (default: $LINGBOX_INSTALL_DIR,
@@ -78,7 +78,7 @@ ARCH="$(uname -m)"
 case "$OS" in
   linux | darwin) ;;
   *)
-    echo "error: unsupported OS '$OS'. ling-box ships precompiled binaries for" >&2
+    echo "error: unsupported OS '$OS'. lingbox ships precompiled binaries for" >&2
     echo "       Linux and macOS; on Windows grab lingbox-windows-x86-64.exe" >&2
     echo "       from https://github.com/$REPO/releases/latest" >&2
     exit 1

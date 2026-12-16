@@ -1,4 +1,4 @@
-module github.com/wgzhao/ling-box
+module github.com/wgzhao/lingbox
 
 go 1.26.5
 

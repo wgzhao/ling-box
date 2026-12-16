@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/password"
+	"github.com/wgzhao/lingbox/internal/password"
 )
 
 var passwordCmd = &cobra.Command{

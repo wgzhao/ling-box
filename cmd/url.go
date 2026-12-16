@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/url"
+	"github.com/wgzhao/lingbox/internal/url"
 )
 
 var urlCmd = &cobra.Command{

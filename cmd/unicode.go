@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/unicode"
+	"github.com/wgzhao/lingbox/internal/unicode"
 )
 
 var unicodeCmd = &cobra.Command{

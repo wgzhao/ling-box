@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/cnnum"
+	"github.com/wgzhao/lingbox/internal/cnnum"
 )
 
 var cnnumCmd = &cobra.Command{

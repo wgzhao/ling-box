@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/otp"
+	"github.com/wgzhao/lingbox/internal/otp"
 )
 
 var otpCmd = &cobra.Command{

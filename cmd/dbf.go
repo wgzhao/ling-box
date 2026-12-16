@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/dbf"
+	"github.com/wgzhao/lingbox/internal/dbf"
 )
 
 // maxCellWidth caps view cells so long memo values do not explode the

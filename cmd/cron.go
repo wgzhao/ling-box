@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/cronx"
+	"github.com/wgzhao/lingbox/internal/cronx"
 )
 
 var cronCmd = &cobra.Command{

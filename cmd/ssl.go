@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/ssl"
+	"github.com/wgzhao/lingbox/internal/ssl"
 	"golang.org/x/term"
 )
 

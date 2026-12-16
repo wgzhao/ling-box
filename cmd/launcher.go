@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/launcher"
+	"github.com/wgzhao/lingbox/internal/launcher"
 )
 
 var launcherCmd = &cobra.Command{
@@ -85,7 +85,7 @@ func runLauncherQuery(cmd *cobra.Command) {
 	defer func() {
 		if r := recover(); r != nil {
 			_ = enc.Encode(launcher.Response{Items: []launcher.Item{{
-				Title:    "ling-box internal error",
+				Title:    "lingbox internal error",
 				Subtitle: fmt.Sprint(r),
 				Valid:    false,
 			}}})

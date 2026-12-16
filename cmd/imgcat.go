@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/imgcat"
+	"github.com/wgzhao/lingbox/internal/imgcat"
 )
 
 var imgcatCmd = &cobra.Command{

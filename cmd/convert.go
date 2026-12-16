@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/convert"
+	"github.com/wgzhao/lingbox/internal/convert"
 )
 
 var convertCmd = &cobra.Command{

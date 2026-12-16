@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/hashx"
+	"github.com/wgzhao/lingbox/internal/hashx"
 )
 
 var hashCmd = &cobra.Command{

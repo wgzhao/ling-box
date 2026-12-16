@@ -1,5 +1,5 @@
 #!/bin/sh
-# Alfred Script Filter for ling-box.
+# Alfred Script Filter for lingbox.
 #
 # Alfred runs Script Filter scripts with the workflow directory as the
 # working directory, so "./script-filter.sh" in info.plist resolves to this
@@ -19,11 +19,11 @@ if lingbox_override_invalid; then
 	json_error "LINGBOX_BIN is not executable" "Fix the workflow environment variable or unset it"
 fi
 if ! lb=$(find_lingbox); then
-	json_error "ling-box not found" "Install: brew install wgzhao/tap/lingbox — or set LINGBOX_BIN"
+	json_error "lingbox not found" "Install: brew install wgzhao/tap/lingbox — or set LINGBOX_BIN"
 fi
 
 if out=$("$lb" launcher alfred --query="$query" 2>/dev/null) && [ -n "$out" ]; then
 	printf '%s\n' "$out"
 else
-	json_error "ling-box could not run" "Run: lingbox tools --json (upgrade an old install) or set LINGBOX_BIN"
+	json_error "lingbox could not run" "Run: lingbox tools --json (upgrade an old install) or set LINGBOX_BIN"
 fi

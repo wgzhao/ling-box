@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/textx"
+	"github.com/wgzhao/lingbox/internal/textx"
 )
 
 var textCmd = &cobra.Command{

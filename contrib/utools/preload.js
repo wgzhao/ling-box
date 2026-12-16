@@ -56,7 +56,7 @@ function queryOnce(query) {
   return new Promise((resolve) => {
     const lb = findLingbox();
     if (!lb) {
-      resolve({ error: 'ling-box not found', items: [] });
+      resolve({ error: 'lingbox not found', items: [] });
       return;
     }
     execFile(lb, ['launcher', 'query', '--query=' + query], {

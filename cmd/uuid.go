@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/uuid"
+	"github.com/wgzhao/lingbox/internal/uuid"
 )
 
 var uuidCmd = &cobra.Command{

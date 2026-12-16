@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/launcher"
+	"github.com/wgzhao/lingbox/internal/launcher"
 )
 
 var toolsCmd = &cobra.Command{

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/color"
+	"github.com/wgzhao/lingbox/internal/color"
 )
 
 var colorCmd = &cobra.Command{

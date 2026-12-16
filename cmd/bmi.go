@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/bmi"
+	"github.com/wgzhao/lingbox/internal/bmi"
 )
 
 var bmiCmd = &cobra.Command{

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/base64"
+	"github.com/wgzhao/lingbox/internal/base64"
 )
 
 var base64Cmd = &cobra.Command{

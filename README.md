@@ -18,7 +18,7 @@ brew install lingbox
 自动检测系统与架构，下载最新预编译二进制（无需 Go）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wgzhao/ling-box/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/wgzhao/lingbox/master/install.sh | bash
 ```
 
 可用 `--install-dir <dir>`（或环境变量 `LINGBOX_INSTALL_DIR`）指定安装目录，

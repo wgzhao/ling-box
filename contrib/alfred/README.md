@@ -16,7 +16,7 @@ brew install wgzhao/tap/lingbox
 ## Install
 
 Download `lingbox.alfredworkflow` from the
-[releases page](https://github.com/wgzhao/ling-box/releases) and double-click
+[releases page](https://github.com/wgzhao/lingbox/releases) and double-click
 it. Alternatively, build it from this directory:
 
 ```sh

@@ -1,4 +1,4 @@
-// Package shell installs ling-box's shell integration into the user's rc
+// Package shell installs lingbox's shell integration into the user's rc
 // file: an `lb` alias and the generated tab-completion script.
 //
 // The integration is written as a marker-delimited block. Installing again

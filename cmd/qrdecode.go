@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/qrdecode"
+	"github.com/wgzhao/lingbox/internal/qrdecode"
 )
 
 var qrdecodeCmd = &cobra.Command{

@@ -18,7 +18,7 @@ brew install lingbox
 Downloads the latest precompiled binary for your OS and architecture (no Go required):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wgzhao/ling-box/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/wgzhao/lingbox/master/install.sh | bash
 ```
 
 Customize with `--install-dir <dir>` (or `LINGBOX_INSTALL_DIR`), or pin a

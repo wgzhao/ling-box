@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/jwt"
+	"github.com/wgzhao/lingbox/internal/jwt"
 )
 
 var jwtCmd = &cobra.Command{

@@ -12,7 +12,7 @@ if lingbox_override_invalid; then
 	exit 0
 fi
 if ! lb=$(find_lingbox); then
-	printf 'ling-box not found. Install with: brew install wgzhao/tap/lingbox\n'
+	printf 'lingbox not found. Install with: brew install wgzhao/tap/lingbox\n'
 	exit 0
 fi
 if [ "$#" -eq 0 ]; then

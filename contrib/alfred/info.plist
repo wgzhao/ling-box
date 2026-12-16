@@ -64,11 +64,11 @@
 	<key>createdby</key>
 	<string>wgzhao</string>
 	<key>description</key>
-	<string>ling-box utilities and file actions in Alfred</string>
+	<string>lingbox utilities and file actions in Alfred</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
-	<string>ling-box</string>
+	<string>lingbox</string>
 	<key>objects</key>
 	<array>
 		<dict>
@@ -97,7 +97,7 @@
 				<key>queuemode</key>
 				<integer>1</integer>
 				<key>runningsubtext</key>
-				<string>Running ling-box…</string>
+				<string>Running lingbox…</string>
 				<key>script</key>
 				<string>/bin/sh ./script-filter.sh "$@"</string>
 				<key>scriptargtype</key>
@@ -105,9 +105,9 @@
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>ling-box tools</string>
+				<string>lingbox tools</string>
 				<key>title</key>
-				<string>ling-box</string>
+				<string>lingbox</string>
 				<key>type</key>
 				<integer>0</integer>
 				<key>withspace</key>
@@ -147,9 +147,9 @@
 				<key>keyword</key>
 				<string>lb</string>
 				<key>subtext</key>
-				<string>Run a ling-box action</string>
+				<string>Run a lingbox action</string>
 				<key>title</key>
-				<string>ling-box</string>
+				<string>lingbox</string>
 				<key>types</key>
 				<array>
 					<string>public.item</string>
@@ -198,7 +198,7 @@
 				<key>subtext</key>
 				<string></string>
 				<key>title</key>
-				<string>ling-box actions</string>
+				<string>lingbox actions</string>
 				<key>type</key>
 				<integer>0</integer>
 				<key>withspace</key>
@@ -240,7 +240,7 @@
 				<key>text</key>
 				<string>{query}</string>
 				<key>title</key>
-				<string>ling-box</string>
+				<string>lingbox</string>
 			</dict>
 			<key>type</key>
 			<string>alfred.workflow.output.notification</string>
@@ -251,12 +251,12 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Type lb to run text tools. Select files in Finder and use the ling-box File Action for DBF/convert/imgcat actions. Requires lingbox (brew install wgzhao/tap/lingbox).</string>
+	<string>Type lb to run text tools. Select files in Finder and use the lingbox File Action for DBF/convert/imgcat actions. Requires lingbox (brew install wgzhao/tap/lingbox).</string>
 	<key>uid</key>
 	<string>5A4B3C2D-1E0F-4A6B-8C7D-9E0F1A2B3C4D</string>
 	<key>version</key>
 	<string>1.1.0</string>
 	<key>webaddress</key>
-	<string>https://github.com/wgzhao/ling-box</string>
+	<string>https://github.com/wgzhao/lingbox</string>
 </dict>
 </plist>

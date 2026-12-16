@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/lunar"
+	"github.com/wgzhao/lingbox/internal/lunar"
 )
 
 var dateLunarCmd = &cobra.Command{

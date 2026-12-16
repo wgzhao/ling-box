@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/datecalc"
+	"github.com/wgzhao/lingbox/internal/datecalc"
 )
 
 var dateCmd = &cobra.Command{

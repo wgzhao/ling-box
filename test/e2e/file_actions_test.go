@@ -221,7 +221,7 @@ func TestLauncherFileActions(t *testing.T) {
 		t.Fatalf("launcher file txt: exit %d", code)
 	}
 	r = parseAlfred(t, "file-txt", out)
-	if r.Items[0].Valid || !strings.Contains(r.Items[0].Title, "No ling-box action") {
+	if r.Items[0].Valid || !strings.Contains(r.Items[0].Title, "No lingbox action") {
 		t.Errorf("unsupported file item = %+v", r.Items[0])
 	}
 
@@ -286,7 +286,7 @@ func TestUToolsPackage(t *testing.T) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build uTools plugin: %v\n%s", err, out)
 	}
-	upxPath := filepath.Join(repoRoot, "contrib", "utools", "dist", "ling-box.upx")
+	upxPath := filepath.Join(repoRoot, "contrib", "utools", "dist", "lingbox.upx")
 
 	zr, err := zip.OpenReader(upxPath)
 	if err != nil {
@@ -321,7 +321,7 @@ func TestUToolsPackage(t *testing.T) {
 			t.Errorf("uTools plugin missing %s (has %v)", want, names)
 		}
 	}
-	if plugin.Preload != "preload.js" || plugin.PluginName != "ling-box" {
+	if plugin.Preload != "preload.js" || plugin.PluginName != "lingbox" {
 		t.Errorf("plugin.json = %+v", plugin)
 	}
 	if len(plugin.Features) == 0 || plugin.Features[0].Code != "lb" || !contains(plugin.Features[0].Cmds, "lb") {
@@ -332,7 +332,7 @@ func TestUToolsPackage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(artifactsDir, "ling-box.upx"), data, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(artifactsDir, "lingbox.upx"), data, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	record(t, "utools package", fmt.Sprintf("%d files", len(zr.File)))

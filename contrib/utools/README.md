@@ -1,4 +1,4 @@
-# ling-box for uTools
+# lingbox for uTools
 
 A [uTools](https://u.tools/) plugin that exposes the lingbox text tools
 through the `lb` keyword. It uses the same launcher JSON contract as the
@@ -13,7 +13,7 @@ For development:
 
 1. Enable uTools developer mode (设置 → 开发者).
 2. Create a plugin project pointing at this directory, or import
-   `dist/ling-box.upx` after building it:
+   `dist/lingbox.upx` after building it:
 
 ```sh
 sh build.sh

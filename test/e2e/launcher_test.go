@@ -1,6 +1,6 @@
 // Package e2e exercises the built lingbox binary end to end.
 //
-// The launcher contract is the observable interface between ling-box and
+// The launcher contract is the observable interface between lingbox and
 // any launcher (Alfred, uTools, Raycast, ...):
 //
 //   - lingbox tools --json        lists the supported tools
@@ -1063,7 +1063,7 @@ func TestScriptFilter(t *testing.T) {
 		t.Errorf("multi-arg arg = %q, want hello+world", r.Items[0].Arg)
 	}
 
-	// 3. A bad explicit override must say so, not pretend ling-box is missing.
+	// 3. A bad explicit override must say so, not pretend lingbox is missing.
 	out, _, code = run(script, map[string]string{"LINGBOX_BIN": "/nonexistent/lingbox"}, "uuid")
 	if code != 0 {
 		t.Fatalf("bad override should still emit JSON: exit %d", code)

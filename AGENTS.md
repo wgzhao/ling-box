@@ -28,7 +28,7 @@ go mod tidy
 
 ```bash
 # Build with the version injected (--version flag reads it)
-go build -ldflags "-s -w -X github.com/wgzhao/ling-box/cmd.version=vX.Y.Z" -trimpath -o lingbox .
+go build -ldflags "-s -w -X github.com/wgzhao/lingbox/cmd.version=vX.Y.Z" -trimpath -o lingbox .
 ```
 
 1. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`

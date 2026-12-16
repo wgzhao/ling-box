@@ -10,7 +10,7 @@ import (
 	"unicode"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/plate"
+	"github.com/wgzhao/lingbox/internal/plate"
 	"golang.org/x/term"
 )
 
