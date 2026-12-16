@@ -184,7 +184,7 @@ var registry = []Tool{
 	{
 		ID:            "ipgeo",
 		Aliases:       []string{"ipgeo", "geo", "ipinfo"},
-		Summary:       "Look up IP geolocation (qqwry)",
+		Summary:       "Look up IPv4/IPv6 geolocation (qqwry.ipdb)",
 		Example:       "lb geo 8.8.8.8",
 		Input:         InputFields,
 		Output:        OutputStdout,

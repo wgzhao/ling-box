@@ -64,7 +64,7 @@ Tab 补全（设置 `LINGBOX_NO_SHELL_SETUP=1` 可跳过）。
 - **IPv4 子网计算**: 计算网络、广播地址、通配掩码与主机范围，支持子网/超网划分、地址段去聚合与子网拆分（`ipcalc`）
 - **临时 Web 服务器**: 以 python `http.server` 风格启动临时 HTTP 服务器，目录列表与请求日志格式一致（`webserver`）
 - **DBF 文件读取**: 读取 dBase/FoxPro 表文件（`dbf info|view|export`），支持 GBK/GB18030/Big5 等编码与 .fpt/.dbt 备注文件
-- **IP 归属地查询**: 基于纯真 IP 库查询 IPv4 地址的归属地与运营商（`ipgeo`），数据库首次使用自动下载并缓存
+- **IP 归属地查询**: 基于纯真 IP 库（qqwry.ipdb 标准版）查询 IPv4/IPv6 地址的归属地与运营商（`ipgeo`），数据库首次使用自动下载并缓存
 
 ## 环境要求
 
@@ -700,36 +700,36 @@ GBK。带加密标记的表拒绝读取。Microsoft Access（.mdb/.accdb）是�
 
 ### IP 归属地查询 (ipgeo)
 
-使用纯真 IP 库（qqwry.dat）查询 IPv4 地址的归属地与运营商，数据镜像自
-[metowolf/qqwry.dat](https://github.com/metowolf/qqwry.dat)（每周更新）。
+使用纯真 IP 库 IPIP.net 格式标准版（qqwry.ipdb）查询 IPv4 和 IPv6 地址的
+归属地与运营商，数据来源于
+[metowolf/qqwry.ipdb](https://github.com/metowolf/qqwry.ipdb)（每周更新）。
 
-约 27 MB 的数据库文件在首次使用时自动下载到用户缓存目录，之后离线
-即可使用：
+约 41 MB 的数据库文件在首次使用时自动下载到用户缓存目录（优先国内镜像，
+失败后依次回退至官方 CDN），之后离线即可使用：
 
 | 平台 | 数据库默认路径 |
 |------|----------------|
-| macOS | `~/Library/Caches/ling-box/qqwry.dat` |
-| Linux | `~/.cache/ling-box/qqwry.dat`（或 `$XDG_CACHE_HOME/ling-box`） |
-| Windows | `%LocalAppData%\ling-box\qqwry.dat` |
+| macOS | `~/Library/Caches/ling-box/qqwry.ipdb` |
+| Linux | `~/.cache/ling-box/qqwry.ipdb`（或 `$XDG_CACHE_HOME/ling-box`） |
+| Windows | `%LocalAppData%\ling-box\qqwry.ipdb` |
 
-同时支持 CZDB 重制的新版布局与经典 qqwry.dat 布局，也可以用 `--db`
-指定自己的数据库文件。
+支持任意标准 IPIP.net `.ipdb` 数据库文件，可通过 `--db` 手动指定。
 
 ```bash
 # 单个查询（首次使用自动下载数据库）
 ./lingbox ipgeo 8.8.8.8
 
-# 一次查询多个地址
-./lingbox ipgeo 114.114.114.114 223.5.5.5
+# 一次查询多个地址（支持 IPv4 与 IPv6）
+./lingbox ipgeo 114.114.114.114 2400:3200::1
 
-# JSON 输出
+# 结构化 JSON 输出（含国家、省、市、区县、运营商、国家代码等）
 ./lingbox ipgeo --json 8.8.8.8
 
 # 强制更新数据库
 ./lingbox ipgeo --update 8.8.8.8
 
-# 指定自定义数据库文件
-./lingbox ipgeo --db /path/to/qqwry.dat 8.8.8.8
+# 指定自定义 .ipdb 数据库文件
+./lingbox ipgeo --db /path/to/qqwry.ipdb 8.8.8.8
 ```
 
 ## Shell 集成
@@ -813,7 +813,7 @@ GitHub Actions 会自动：
 | `ipcalc` | IPv4 子网计算 | `ipcalc 192.168.0.1/24` |
 | `webserver` | 临时 HTTP 服务器 | `webserver -d . 8080` |
 | `dbf` | dBase/FoxPro 表文件读取 | `dbf view 客户.dbf` |
-| `ipgeo` | IP 归属地查询（qqwry.dat） | `ipgeo 8.8.8.8` |
+| `ipgeo` | IPv4/IPv6 归属地查询（qqwry.ipdb） | `ipgeo 8.8.8.8` |
 
 完整帮助：`lingbox <command> --help`
 

@@ -105,7 +105,7 @@ cmd/
   ipcalc.go              # IPv4 subnet calculator (ipcalc.pl port)
   webserver.go           # Temporary HTTP server (python http.server port)
   dbf.go                 # dBase/FoxPro DBF reader (info/view/export)
-  ipgeo.go               # IP geolocation lookup (qqwry.dat, downloads on first use)
+  ipgeo.go               # IPv4/IPv6 geolocation lookup (qqwry.ipdb, downloads on first use)
   shell.go               # Shell integration: lb alias + tab completion in rc files
 internal/
   url/
@@ -216,11 +216,11 @@ internal/
     fpt.go               # Memo readers: .fpt (big-endian blocks) + .dbt (512-byte blocks)
     dbf_test.go          # Fixture-based tests (buildDBF helper)
     memo_test.go         # Memo tests (buildFPT/buildDBT fixture helpers)
-  qqwry/
-    qqwry.go             # qqwry.dat parser: modern + classic layouts, GBK strings
-    download.go          # First-use download (mirrors, atomic write, validation)
-    qqwry_test.go        # Fixture-based tests (buildDat/buildClassicDat helpers)
-    download_test.go     # Download tests (httptest servers)
+  ipdb/
+    ipdb.go              # Pure-Go IPIP.net .ipdb parser (IPv4 + IPv6 radix tree)
+    download.go          # First-use download (China mirrors first, atomic write, validation)
+    ipdb_test.go         # Fixture-based tests (buildIPDB helper, IPv4/IPv6/multi-lang)
+    download_test.go     # Download tests (in-memory RoundTripper)
   shell/
     shell.go             # Shell detection, rc paths, managed block rendering
     edit.go              # In-place block apply/remove (marker-delimited, dedup)
