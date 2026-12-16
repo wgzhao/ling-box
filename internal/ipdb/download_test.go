@@ -1,34 +1,49 @@
-package qqwry
+package ipdb
 
 import (
 	"bytes"
 	"errors"
+	"io"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// testServer serves the dat fixture on /good and 404s on /bad, counting
-// requests.
-func testServer(t *testing.T, fixture []byte) (*httptest.Server, *int) {
-	t.Helper()
-	hits := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		hits++
-		if r.URL.Path == "/bad" {
-			http.NotFound(w, r)
-			return
-		}
-		w.Write(fixture)
-	}))
-	t.Cleanup(srv.Close)
-	return srv, &hits
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
 }
 
-// setSources replaces Sources for the duration of the test.
+// testClient returns an in-memory HTTP client serving fixture on /good
+// and 404 on /bad, counting requests without binding a network socket.
+func testClient(fixture []byte) (*http.Client, *int) {
+	hits := 0
+	client := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			hits++
+			if r.URL.Path == "/bad" {
+				return &http.Response{
+					StatusCode: http.StatusNotFound,
+					Status:     "404 Not Found",
+					Body:       io.NopCloser(strings.NewReader("not found")),
+					Header:     make(http.Header),
+				}, nil
+			}
+			return &http.Response{
+				StatusCode:    http.StatusOK,
+				Status:        "200 OK",
+				ContentLength: int64(len(fixture)),
+				Body:          io.NopCloser(bytes.NewReader(fixture)),
+				Header:        make(http.Header),
+			}, nil
+		}),
+	}
+	return client, &hits
+}
+
 func setSources(t *testing.T, urls []string) {
 	t.Helper()
 	orig := Sources
@@ -36,52 +51,58 @@ func setSources(t *testing.T, urls []string) {
 	t.Cleanup(func() { Sources = orig })
 }
 
-func TestEnsureDownloads(t *testing.T) {
-	fixture := buildDat(t, [][]byte{
-		directRecord(t, ipv4("255.255.255.255"), "IANA", ""),
-	}, []testEntry{{start: ipv4("0.0.0.1"), rec: 0}})
-	srv, hits := testServer(t, fixture)
-	setSources(t, []string{srv.URL + "/bad", srv.URL + "/good"})
+func sampleFixture(t *testing.T) []byte {
+	t.Helper()
+	return buildIPDB(t, ipVersionV4|ipVersionV6, standardFields, map[string]int{"CN": 0}, []fixturePrefix{
+		{cidr: "1.2.3.0/24", values: []string{"中国", "广东", "深圳", "", "", "电信", "CN", "AP"}},
+	})
+}
 
-	path := filepath.Join(t.TempDir(), "qqwry.dat")
+func TestEnsureDownloads(t *testing.T) {
+	fixture := sampleFixture(t)
+	client, hits := testClient(fixture)
+	setSources(t, []string{"http://mirror.test/bad", "http://mirror.test/good"})
+
+	path := filepath.Join(t.TempDir(), "qqwry.ipdb")
 	var progress bytes.Buffer
-	downloaded, err := Ensure(path, false, nil, &progress, true)
+	downloaded, err := Ensure(path, false, client, &progress, true)
 	if err != nil {
 		t.Fatalf("Ensure: %v", err)
 	}
 	if !downloaded {
 		t.Error("Ensure: expected a download")
 	}
-	if *hits != 2 { // first source failed, second succeeded
+	if *hits != 2 {
 		t.Errorf("server hits = %d, want 2", *hits)
 	}
-	for _, want := range []string{"downloading qqwry.dat", "downloaded qqwry.dat", path} {
+	for _, want := range []string{"downloading qqwry.ipdb", "downloaded qqwry.ipdb", path} {
 		if !strings.Contains(progress.String(), want) {
 			t.Errorf("progress output %q missing %q", progress.String(), want)
 		}
 	}
-	// interactive mode reports percentage steps
 	if !strings.Contains(progress.String(), "%") {
 		t.Errorf("interactive progress output %q missing percentage steps", progress.String())
 	}
-	// the downloaded file parses as a database
+
 	db, err := Open(path)
 	if err != nil {
 		t.Fatalf("Open(downloaded): %v", err)
 	}
-	if rec, err := db.QueryStr("1.2.3.4"); err != nil || rec.Location() != "IANA" {
+	if rec, err := db.QueryStr("1.2.3.4"); err != nil || rec.Location() != "中国 广东 深圳 电信" {
 		t.Errorf("QueryStr on downloaded db = %q, %v", rec.Location(), err)
 	}
-	// a second call finds the file and skips the download
-	downloaded, err = Ensure(path, false, nil, nil, false)
+
+	// Second call skips download when file exists.
+	downloaded, err = Ensure(path, false, client, nil, false)
 	if err != nil || downloaded {
 		t.Errorf("Ensure(existing) = %v, %v; want false, nil", downloaded, err)
 	}
 	if *hits != 2 {
 		t.Errorf("server hits after Ensure(existing) = %d, want 2", *hits)
 	}
-	// force re-downloads
-	downloaded, err = Ensure(path, true, nil, nil, false)
+
+	// Force re-downloads.
+	downloaded, err = Ensure(path, true, client, nil, false)
 	if err != nil || !downloaded {
 		t.Errorf("Ensure(force) = %v, %v; want true, nil", downloaded, err)
 	}
@@ -91,17 +112,15 @@ func TestEnsureDownloads(t *testing.T) {
 }
 
 func TestEnsureProgressNonInteractive(t *testing.T) {
-	fixture := buildDat(t, [][]byte{
-		directRecord(t, ipv4("255.255.255.255"), "IANA", ""),
-	}, []testEntry{{start: ipv4("0.0.0.1"), rec: 0}})
-	srv, _ := testServer(t, fixture)
-	setSources(t, []string{srv.URL + "/good"})
+	fixture := sampleFixture(t)
+	client, _ := testClient(fixture)
+	setSources(t, []string{"http://mirror.test/good"})
 
 	var progress bytes.Buffer
-	if _, err := Ensure(filepath.Join(t.TempDir(), "qqwry.dat"), false, nil, &progress, false); err != nil {
+	if _, err := Ensure(filepath.Join(t.TempDir(), "qqwry.ipdb"), false, client, &progress, false); err != nil {
 		t.Fatalf("Ensure: %v", err)
 	}
-	if !strings.Contains(progress.String(), "downloaded qqwry.dat") {
+	if !strings.Contains(progress.String(), "downloaded qqwry.ipdb") {
 		t.Errorf("progress output %q missing completion notice", progress.String())
 	}
 	if strings.Contains(progress.String(), "%") {
@@ -110,18 +129,18 @@ func TestEnsureProgressNonInteractive(t *testing.T) {
 }
 
 func TestEnsureAllSourcesFail(t *testing.T) {
-	srv, _ := testServer(t, nil)
-	setSources(t, []string{srv.URL + "/bad"})
+	client, _ := testClient(nil)
+	setSources(t, []string{"http://mirror.test/bad"})
 
-	path := filepath.Join(t.TempDir(), "qqwry.dat")
-	downloaded, err := Ensure(path, false, nil, nil, false)
+	path := filepath.Join(t.TempDir(), "qqwry.ipdb")
+	downloaded, err := Ensure(path, false, client, nil, false)
 	if err == nil {
 		t.Fatal("Ensure: expected error, got nil")
 	}
 	if downloaded {
 		t.Error("Ensure: expected no download")
 	}
-	if !strings.Contains(err.Error(), srv.URL) {
+	if !strings.Contains(err.Error(), "http://mirror.test/bad") {
 		t.Errorf("error %q does not mention the source URL", err)
 	}
 	if _, statErr := os.Stat(path); !errors.Is(statErr, os.ErrNotExist) {
@@ -130,18 +149,15 @@ func TestEnsureAllSourcesFail(t *testing.T) {
 }
 
 func TestEnsureRejectsGarbage(t *testing.T) {
-	fixture := buildDat(t, [][]byte{
-		directRecord(t, ipv4("255.255.255.255"), "IANA", ""),
-	}, []testEntry{{start: ipv4("0.0.0.1"), rec: 0}})
-	srv, _ := testServer(t, []byte("not a qqwry.dat"))
-	setSources(t, []string{srv.URL + "/good"})
+	fixture := sampleFixture(t)
+	client, _ := testClient([]byte("not an ipdb file"))
+	setSources(t, []string{"http://mirror.test/good"})
 
-	path := filepath.Join(t.TempDir(), "qqwry.dat")
+	path := filepath.Join(t.TempDir(), "qqwry.ipdb")
 	if err := os.WriteFile(path, fixture, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	// forcing an update downloads garbage; the existing file must survive
-	if _, err := Ensure(path, true, nil, nil, false); err == nil {
+	if _, err := Ensure(path, true, client, nil, false); err == nil {
 		t.Fatal("Ensure: expected error for garbage download, got nil")
 	}
 	got, err := os.ReadFile(path)
@@ -158,8 +174,8 @@ func TestDefaultPath(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DefaultPath: %v", err)
 	}
-	if !strings.HasSuffix(path, filepath.Join("ling-box", "qqwry.dat")) {
-		t.Errorf("DefaultPath() = %q, want suffix %q", path, filepath.Join("ling-box", "qqwry.dat"))
+	if !strings.HasSuffix(path, filepath.Join("ling-box", "qqwry.ipdb")) {
+		t.Errorf("DefaultPath() = %q, want suffix %q", path, filepath.Join("ling-box", "qqwry.ipdb"))
 	}
 }
 

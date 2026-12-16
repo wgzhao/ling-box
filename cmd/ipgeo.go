@@ -7,7 +7,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/spf13/cobra"
-	"github.com/wgzhao/ling-box/internal/qqwry"
+	"github.com/wgzhao/ling-box/internal/ipdb"
 	"golang.org/x/term"
 )
 
@@ -19,30 +19,31 @@ var (
 
 var ipgeoCmd = &cobra.Command{
 	Use:   "ipgeo [options] <ip> [ip ...]",
-	Short: "IP geolocation lookup (qqwry.dat)",
-	Long: `ipgeo looks up the region and ISP of IPv4 addresses using the
-qqwry.dat database (纯真 IP 库).
+	Short: "IP geolocation lookup (qqwry.ipdb)",
+	Long: `ipgeo looks up the region and ISP of IPv4 and IPv6 addresses using the
+qqwry.ipdb database (纯真 IP 库 IPIP.net 格式标准版).
 
-The database is downloaded on first use (about 27 MB) into the user
+The database is downloaded on first use (about 41 MB) into the user
 cache directory and reused offline afterwards:
-  macOS:   ~/Library/Caches/ling-box/qqwry.dat
-  Linux:   ~/.cache/ling-box/qqwry.dat
-  Windows: %LocalAppData%\ling-box\qqwry.dat
+  macOS:   ~/Library/Caches/ling-box/qqwry.ipdb
+  Linux:   ~/.cache/ling-box/qqwry.ipdb
+  Windows: %LocalAppData%\ling-box\qqwry.ipdb
 Use --update to force a database refresh, or --db to point at a custom
-database file.
+.ipdb database file.
 
-Database source: https://github.com/metowolf/qqwry.dat (updated weekly)
+Database source: https://github.com/metowolf/qqwry.ipdb (updated weekly)
 
 Examples:
   lingbox ipgeo 8.8.8.8
   lingbox ipgeo 114.114.114.114 223.5.5.5
+  lingbox ipgeo 2400:3200::1 2001:4860:4860::8888
   lingbox ipgeo --json 8.8.8.8`,
 	Args: cobra.MinimumNArgs(1),
 	RunE: runIPGeo,
 }
 
 func init() {
-	ipgeoCmd.Flags().StringVarP(&ipgeoDBPath, "db", "d", "", "database file path (default: qqwry.dat in the user cache directory)")
+	ipgeoCmd.Flags().StringVarP(&ipgeoDBPath, "db", "d", "", "database file path (default: qqwry.ipdb in the user cache directory)")
 	ipgeoCmd.Flags().BoolVarP(&ipgeoUpdate, "update", "u", false, "force re-download of the database")
 	ipgeoCmd.Flags().BoolVarP(&ipgeoJSON, "json", "j", false, "output as JSON")
 	rootCmd.AddCommand(ipgeoCmd)
@@ -52,7 +53,7 @@ func init() {
 // prevented the query.
 type geoResult struct {
 	IP  string
-	Rec qqwry.Record
+	Rec ipdb.Record
 	Err error
 }
 
@@ -60,22 +61,22 @@ func runIPGeo(cmd *cobra.Command, args []string) error {
 	path := ipgeoDBPath
 	if path == "" {
 		var err error
-		path, err = qqwry.DefaultPath()
+		path, err = ipdb.DefaultPath()
 		if err != nil {
 			return err
 		}
 	}
 	interactive := term.IsTerminal(int(os.Stderr.Fd()))
-	_, err := qqwry.Ensure(path, ipgeoUpdate, nil, cmd.ErrOrStderr(), interactive)
+	_, err := ipdb.Ensure(path, ipgeoUpdate, nil, cmd.ErrOrStderr(), interactive)
 	if err != nil {
 		if _, statErr := os.Stat(path); statErr == nil {
 			// keep using the existing database, warn about the failed update
 			fmt.Fprintf(cmd.ErrOrStderr(), "warning: database update failed: %v\n", err)
 		} else {
-			return fmt.Errorf("database download failed: %w\n(download qqwry.dat manually and use --db to specify its path)", err)
+			return fmt.Errorf("database download failed: %w\n(download qqwry.ipdb manually and use --db to specify its path)", err)
 		}
 	}
-	db, err := qqwry.Open(path)
+	db, err := ipdb.Open(path)
 	if err != nil {
 		return err
 	}
@@ -93,10 +94,16 @@ func runIPGeo(cmd *cobra.Command, args []string) error {
 
 func renderGeoJSON(cmd *cobra.Command, results []geoResult) error {
 	type geoEntry struct {
-		IP       string `json:"ip"`
-		Country  string `json:"country"`
-		Area     string `json:"area"`
-		Location string `json:"location"`
+		IP            string `json:"ip"`
+		Country       string `json:"country"`
+		Region        string `json:"region"`
+		City          string `json:"city"`
+		District      string `json:"district,omitempty"`
+		ISP           string `json:"isp"`
+		OwnerDomain   string `json:"owner_domain,omitempty"`
+		CountryCode   string `json:"country_code,omitempty"`
+		ContinentCode string `json:"continent_code,omitempty"`
+		Location      string `json:"location"`
 	}
 	entries := make([]geoEntry, 0, len(results))
 	failed := 0
@@ -107,10 +114,16 @@ func renderGeoJSON(cmd *cobra.Command, results []geoResult) error {
 			continue
 		}
 		entries = append(entries, geoEntry{
-			IP:       r.IP,
-			Country:  r.Rec.Country,
-			Area:     r.Rec.Area,
-			Location: r.Rec.Location(),
+			IP:            r.IP,
+			Country:       r.Rec.Country,
+			Region:        r.Rec.Region,
+			City:          r.Rec.City,
+			District:      r.Rec.District,
+			ISP:           r.Rec.ISP,
+			OwnerDomain:   r.Rec.OwnerDomain,
+			CountryCode:   r.Rec.CountryCode,
+			ContinentCode: r.Rec.ContinentCode,
+			Location:      r.Rec.Location(),
 		})
 	}
 	enc := json.NewEncoder(cmd.OutOrStdout())

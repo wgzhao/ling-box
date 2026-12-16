@@ -1,40 +1,45 @@
-package qqwry
+package ipdb
 
 import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"time"
 )
 
-// Sources are the download URLs tried in order until one succeeds. The
-// first is the canonical mirror (updated weekly); the second is served
-// from a China-friendly CDN.
+// Sources are the download URLs tried in order until one succeeds.
+// China-friendly mirrors are tried first, followed by official
+// international CDNs.
+// Upstream project: https://github.com/metowolf/qqwry.ipdb (standard edition).
 var Sources = []string{
-	"https://github.com/metowolf/qqwry.dat/releases/latest/download/qqwry.dat",
-	"https://cdn.1008.site/gh/nmgliangwei/qqwry@main/qqwry.dat",
-	"https://github.com/nmgliangwei/qqwry/releases/latest/download/qqwry.dat",
+	// China domestic / China-friendly mirrors
+	"https://aite.xyz/share-file/qqwry/qqwry.ipdb",
+	"https://fastly.jsdelivr.net/npm/qqwry.ipdb/qqwry.ipdb",
+	// Official / international CDNs
+	"https://cdn.jsdelivr.net/npm/qqwry.ipdb/qqwry.ipdb",
+	"https://unpkg.com/qqwry.ipdb/qqwry.ipdb",
 }
 
 // DefaultPath returns the default database location under the platform
 // cache directory:
 //
-//	macOS:   ~/Library/Caches/ling-box/qqwry.dat
-//	Linux:   ~/.cache/ling-box/qqwry.dat (or $XDG_CACHE_HOME/ling-box)
-//	Windows: %LocalAppData%\ling-box\qqwry.dat
+//	macOS:   ~/Library/Caches/ling-box/qqwry.ipdb
+//	Linux:   ~/.cache/ling-box/qqwry.ipdb (or $XDG_CACHE_HOME/ling-box)
+//	Windows: %LocalAppData%\ling-box\qqwry.ipdb
 //
 // If the platform cache directory is unavailable, the config directory
 // (e.g. ~/.config, ~/Library/Application Support, %AppData%) is used,
-// falling back to a .ling-box directory in the user's home.
+// falling back to the user's home directory.
 func DefaultPath() (string, error) {
 	dir, err := defaultDir(os.UserCacheDir, os.UserConfigDir, os.UserHomeDir)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "ling-box", "qqwry.dat"), nil
+	return filepath.Join(dir, "ling-box", "qqwry.ipdb"), nil
 }
 
 // defaultDir picks the directory for cached databases, trying the platform
@@ -46,6 +51,21 @@ func defaultDir(cacheDir, configDir, homeDir func() (string, error)) (string, er
 		}
 	}
 	return homeDir()
+}
+
+func defaultHTTPClient() *http.Client {
+	return &http.Client{
+		Timeout: 10 * time.Minute,
+		Transport: &http.Transport{
+			Proxy: http.ProxyFromEnvironment,
+			DialContext: (&net.Dialer{
+				Timeout:   10 * time.Second,
+				KeepAlive: 30 * time.Second,
+			}).DialContext,
+			TLSHandshakeTimeout:   10 * time.Second,
+			ResponseHeaderTimeout: 15 * time.Second,
+		},
+	}
 }
 
 // Ensure makes sure a database exists at path, downloading it from Sources
@@ -60,7 +80,7 @@ func Ensure(path string, force bool, client *http.Client, progress io.Writer, in
 		}
 	}
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Minute}
+		client = defaultHTTPClient()
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return false, fmt.Errorf("create cache directory: %w", err)
@@ -73,7 +93,7 @@ func Ensure(path string, force bool, client *http.Client, progress io.Writer, in
 		}
 		return true, nil
 	}
-	return false, fmt.Errorf("download qqwry.dat failed: %w", errors.Join(errs...))
+	return false, fmt.Errorf("download qqwry.ipdb failed: %w", errors.Join(errs...))
 }
 
 func download(client *http.Client, url, path string, progress io.Writer, interactive bool) error {
@@ -90,7 +110,7 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("http status %s", resp.Status)
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".qqwry-*.dat")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".qqwry-*.ipdb")
 	if err != nil {
 		return err
 	}
@@ -100,7 +120,7 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 		os.Remove(tmpName)
 	}()
 	if progress != nil {
-		fmt.Fprintf(progress, "downloading qqwry.dat from %s\n", url)
+		fmt.Fprintf(progress, "downloading qqwry.ipdb from %s\n", url)
 	}
 	w := io.Writer(tmp)
 	if progress != nil && interactive {
@@ -114,7 +134,7 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 		if interactive {
 			fmt.Fprintln(progress)
 		}
-		fmt.Fprintf(progress, "downloaded qqwry.dat (%s) to %s\n", humanSize(written), path)
+		fmt.Fprintf(progress, "downloaded qqwry.ipdb (%s) to %s\n", humanSize(written), path)
 	}
 	if err := tmp.Close(); err != nil {
 		return err
@@ -129,7 +149,7 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 	return nil
 }
 
-// humanSize renders a byte count in human-readable units (e.g. "26.4 MiB").
+// humanSize renders a byte count in human-readable units (e.g. "40.6 MiB").
 func humanSize(n int64) string {
 	const unit = 1024
 	if n < unit {

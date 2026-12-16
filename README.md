@@ -65,7 +65,7 @@ For Homebrew or source installs, run `lingbox shell install` once to add the
 - **IPv4 Subnet Calculator**: Calculate networks, broadcast, wildcard masks, and host ranges; sub-/supernets, deaggregation, and splitting (`ipcalc`)
 - **Temporary Web Server**: Serve a directory over HTTP with python `http.server`-style listings and logs (`webserver`)
 - **DBF File Reading**: Read dBase/FoxPro tables (`dbf info|view|export`), with GBK/GB18030/Big5 decoding and .fpt/.dbt memo support
-- **IP Geolocation**: Look up the region and ISP of IPv4 addresses from the qqwry.dat database (`ipgeo`); the database is downloaded on first use and cached
+- **IP Geolocation**: Look up the region and ISP of IPv4 and IPv6 addresses from the qqwry.ipdb database (`ipgeo`); the database is downloaded on first use and cached
 
 ## Requirements
 
@@ -691,37 +691,37 @@ supported.
 
 ### IP Geolocation (ipgeo)
 
-Look up the region and ISP of IPv4 addresses using the qqwry.dat database
-(纯真 IP 库), mirrored from
-[metowolf/qqwry.dat](https://github.com/metowolf/qqwry.dat) (updated weekly).
+Look up the region and ISP of IPv4 and IPv6 addresses using the qqwry.ipdb
+database (纯真 IP 库 IPIP.net 格式标准版), sourced from
+[metowolf/qqwry.ipdb](https://github.com/metowolf/qqwry.ipdb) (updated weekly).
 
-The ~27 MB database is downloaded on first use into the user cache directory
-and reused offline afterwards:
+The ~41 MB database is downloaded on first use into the user cache directory
+(trying China-friendly mirrors first, then official CDNs) and reused offline
+afterwards:
 
 | Platform | Default database path |
 |----------|-----------------------|
-| macOS | `~/Library/Caches/ling-box/qqwry.dat` |
-| Linux | `~/.cache/ling-box/qqwry.dat` (or `$XDG_CACHE_HOME/ling-box`) |
-| Windows | `%LocalAppData%\ling-box\qqwry.dat` |
+| macOS | `~/Library/Caches/ling-box/qqwry.ipdb` |
+| Linux | `~/.cache/ling-box/qqwry.ipdb` (or `$XDG_CACHE_HOME/ling-box`) |
+| Windows | `%LocalAppData%\ling-box\qqwry.ipdb` |
 
-Both the modern CZDB-rebuilt layout and the classic qqwry.dat layout are
-supported, so a custom database file can be used with `--db`.
+Any standard IPIP.net `.ipdb` database file can also be passed via `--db`.
 
 ```bash
 # Single lookup (downloads the database on first use)
 ./lingbox ipgeo 8.8.8.8
 
-# Multiple addresses
-./lingbox ipgeo 114.114.114.114 223.5.5.5
+# Multiple addresses (IPv4 and IPv6)
+./lingbox ipgeo 114.114.114.114 2400:3200::1
 
-# JSON output
+# Structured JSON output (country, region, city, district, isp, country_code, etc.)
 ./lingbox ipgeo --json 8.8.8.8
 
 # Force a database update
 ./lingbox ipgeo --update 8.8.8.8
 
-# Use a custom database file
-./lingbox ipgeo --db /path/to/qqwry.dat 8.8.8.8
+# Use a custom .ipdb database file
+./lingbox ipgeo --db /path/to/qqwry.ipdb 8.8.8.8
 ```
 
 ## Shell Integration
@@ -819,7 +819,7 @@ This will automatically trigger GitHub Actions to:
 | `ipcalc` | IPv4 subnet calculator | `ipcalc 192.168.0.1/24` |
 | `webserver` | Temporary HTTP server | `webserver -d . 8080` |
 | `dbf` | dBase/FoxPro table reader | `dbf view 客户.dbf` |
-| `ipgeo` | IP geolocation lookup (qqwry.dat) | `ipgeo 8.8.8.8` |
+| `ipgeo` | IPv4/IPv6 geolocation lookup (qqwry.ipdb) | `ipgeo 8.8.8.8` |
 
 Full help: `lingbox <command> --help`
 
