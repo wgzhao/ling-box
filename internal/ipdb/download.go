@@ -1,6 +1,9 @@
 package ipdb
 
 import (
+	"archive/tar"
+	"compress/gzip"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -8,15 +11,18 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
 // Sources are the download URLs tried in order until one succeeds.
-// China-friendly mirrors are tried first, followed by official
-// international CDNs.
+// China domestic mirrors are tried first (starting with Alibaba Cloud's
+// npmmirror registry tarball), followed by direct CDN mirrors and finally
+// official international CDNs.
 // Upstream project: https://github.com/metowolf/qqwry.ipdb (standard edition).
 var Sources = []string{
-	// China domestic / China-friendly mirrors
+	// China domestic mirrors
+	"https://registry.npmmirror.com/qqwry.ipdb/latest",
 	"https://aite.xyz/share-file/qqwry/qqwry.ipdb",
 	"https://fastly.jsdelivr.net/npm/qqwry.ipdb/qqwry.ipdb",
 	// Official / international CDNs
@@ -97,6 +103,16 @@ func Ensure(path string, force bool, client *http.Client, progress io.Writer, in
 }
 
 func download(client *http.Client, url, path string, progress io.Writer, interactive bool) error {
+	isTarball := strings.HasSuffix(url, ".tgz") || strings.HasSuffix(url, ".tar.gz")
+	if strings.HasSuffix(url, "/latest") {
+		tarballURL, err := resolveNPMTarball(client, url)
+		if err != nil {
+			return err
+		}
+		url = tarballURL
+		isTarball = true
+	}
+
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return err
@@ -110,6 +126,7 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("http status %s", resp.Status)
 	}
+
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".qqwry-*.ipdb")
 	if err != nil {
 		return err
@@ -122,11 +139,18 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 	if progress != nil {
 		fmt.Fprintf(progress, "downloading qqwry.ipdb from %s\n", url)
 	}
-	w := io.Writer(tmp)
+
+	src := io.Reader(resp.Body)
 	if progress != nil && interactive {
-		w = io.MultiWriter(tmp, &progressWriter{out: progress, total: resp.ContentLength})
+		src = io.TeeReader(resp.Body, &progressWriter{out: progress, total: resp.ContentLength})
 	}
-	written, err := io.Copy(w, resp.Body)
+
+	var written int64
+	if isTarball {
+		written, err = extractIPDBFromTarball(src, tmp)
+	} else {
+		written, err = io.Copy(tmp, src)
+	}
 	if err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
@@ -147,6 +171,62 @@ func download(client *http.Client, url, path string, progress io.Writer, interac
 		return err
 	}
 	return nil
+}
+
+// resolveNPMTarball fetches an npm registry package version document
+// (e.g. https://registry.npmmirror.com/qqwry.ipdb/latest) and returns
+// its dist.tarball download URL.
+func resolveNPMTarball(client *http.Client, metaURL string) (string, error) {
+	req, err := http.NewRequest(http.MethodGet, metaURL, nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "ling-box")
+	req.Header.Set("Accept", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("http status %s", resp.Status)
+	}
+	var doc struct {
+		Dist struct {
+			Tarball string `json:"tarball"`
+		} `json:"dist"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&doc); err != nil {
+		return "", fmt.Errorf("decode npm metadata: %w", err)
+	}
+	if doc.Dist.Tarball == "" {
+		return "", fmt.Errorf("npm metadata missing dist.tarball")
+	}
+	return doc.Dist.Tarball, nil
+}
+
+// extractIPDBFromTarball streams a gzipped tar archive and copies the
+// qqwry.ipdb entry into dst.
+func extractIPDBFromTarball(r io.Reader, dst io.Writer) (int64, error) {
+	gz, err := gzip.NewReader(r)
+	if err != nil {
+		return 0, fmt.Errorf("gzip reader: %w", err)
+	}
+	defer gz.Close()
+
+	tr := tar.NewReader(gz)
+	for {
+		hdr, err := tr.Next()
+		if errors.Is(err, io.EOF) {
+			return 0, fmt.Errorf("qqwry.ipdb not found in tarball")
+		}
+		if err != nil {
+			return 0, fmt.Errorf("tar reader: %w", err)
+		}
+		if hdr.Typeflag == tar.TypeReg && filepath.Base(hdr.Name) == "qqwry.ipdb" {
+			return io.Copy(dst, tr)
+		}
+	}
 }
 
 // humanSize renders a byte count in human-readable units (e.g. "40.6 MiB").
