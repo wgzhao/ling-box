@@ -98,11 +98,11 @@ func renderGeoJSON(cmd *cobra.Command, results []geoResult) error {
 		Country       string `json:"country"`
 		Region        string `json:"region"`
 		City          string `json:"city"`
-		District      string `json:"district,omitempty"`
+		District      string `json:"district"`
+		Owner         string `json:"owner"`
 		ISP           string `json:"isp"`
-		OwnerDomain   string `json:"owner_domain,omitempty"`
-		CountryCode   string `json:"country_code,omitempty"`
-		ContinentCode string `json:"continent_code,omitempty"`
+		CountryCode   string `json:"country_code"`
+		ContinentCode string `json:"continent_code"`
 		Location      string `json:"location"`
 	}
 	entries := make([]geoEntry, 0, len(results))
@@ -119,8 +119,8 @@ func renderGeoJSON(cmd *cobra.Command, results []geoResult) error {
 			Region:        r.Rec.Region,
 			City:          r.Rec.City,
 			District:      r.Rec.District,
+			Owner:         r.Rec.OwnerDomain,
 			ISP:           r.Rec.ISP,
-			OwnerDomain:   r.Rec.OwnerDomain,
 			CountryCode:   r.Rec.CountryCode,
 			ContinentCode: r.Rec.ContinentCode,
 			Location:      r.Rec.Location(),

@@ -292,5 +292,24 @@ func (db *DB) parseRecord(values []string, bitmask int) Record {
 			rec.ContinentCode = val
 		}
 	}
+	// Fallback normalization for raw CZDB-style .ipdb files (e.g. qqwry.raw.ipdb)
+	// that pack "Country–Region–City–District" into country_name and ISP into
+	// region_name while leaving city/district/isp empty.
+	if rec.City == "" && rec.District == "" && rec.ISP == "" && strings.Contains(rec.Country, "–") {
+		rawISP := rec.Region
+		parts := strings.Split(rec.Country, "–")
+		rec.Country = strings.TrimSpace(parts[0])
+		rec.Region = ""
+		if len(parts) >= 2 {
+			rec.Region = strings.TrimSpace(parts[1])
+		}
+		if len(parts) >= 3 {
+			rec.City = strings.TrimSpace(parts[2])
+		}
+		if len(parts) >= 4 {
+			rec.District = strings.TrimSpace(parts[3])
+		}
+		rec.ISP = rawISP
+	}
 	return rec
 }

@@ -16,14 +16,14 @@ import (
 )
 
 // Sources are the download URLs tried in order until one succeeds.
-// China domestic mirrors are tried first (starting with Alibaba Cloud's
-// npmmirror registry tarball), followed by direct CDN mirrors and finally
-// official international CDNs.
+// All sources serve metowolf/qqwry.ipdb (standard edition with 8 structured
+// fields). China domestic mirrors are tried first (starting with Alibaba
+// Cloud's npmmirror registry tarball), followed by China-friendly CDN nodes
+// and official international CDNs.
 // Upstream project: https://github.com/metowolf/qqwry.ipdb (standard edition).
 var Sources = []string{
-	// China domestic mirrors
+	// China domestic / China-friendly mirrors
 	"https://registry.npmmirror.com/qqwry.ipdb/latest",
-	"https://aite.xyz/share-file/qqwry/qqwry.ipdb",
 	"https://fastly.jsdelivr.net/npm/qqwry.ipdb/qqwry.ipdb",
 	// Official / international CDNs
 	"https://cdn.jsdelivr.net/npm/qqwry.ipdb/qqwry.ipdb",

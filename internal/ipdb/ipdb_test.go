@@ -355,6 +355,34 @@ func TestMultiLanguageSelection(t *testing.T) {
 	}
 }
 
+func TestRawCZDBRecordNormalization(t *testing.T) {
+	rawFields := []string{"country_name", "region_name", "city_name", "owner_domain", "isp_domain"}
+	data := buildIPDB(t, ipVersionV4, rawFields, map[string]int{"CN": 0}, []fixturePrefix{
+		{cidr: "119.29.29.0/24", values: []string{"中国–广东–广州", "腾讯云", "", "", ""}},
+		{cidr: "183.62.57.0/24", values: []string{"中国–广东–深圳–南山", "电信", "", "", ""}},
+	})
+	db := mustOpen(t, data)
+
+	rec, err := db.QueryStr("119.29.29.29")
+	if err != nil {
+		t.Fatalf("QueryStr(119.29.29.29): %v", err)
+	}
+	if rec.Country != "中国" || rec.Region != "广东" || rec.City != "广州" || rec.District != "" || rec.ISP != "腾讯云" {
+		t.Errorf("got %+v, want Country=中国 Region=广东 City=广州 ISP=腾讯云", rec)
+	}
+	if got := rec.Location(); got != "中国 广东 广州 腾讯云" {
+		t.Errorf("Location() = %q, want %q", got, "中国 广东 广州 腾讯云")
+	}
+
+	rec2, err := db.QueryStr("183.62.57.1")
+	if err != nil {
+		t.Fatalf("QueryStr(183.62.57.1): %v", err)
+	}
+	if rec2.Country != "中国" || rec2.Region != "广东" || rec2.City != "深圳" || rec2.District != "南山" || rec2.ISP != "电信" {
+		t.Errorf("got %+v, want Country=中国 Region=广东 City=深圳 District=南山 ISP=电信", rec2)
+	}
+}
+
 func TestOpenErrors(t *testing.T) {
 	valid := buildIPDB(t, ipVersionV4, standardFields, map[string]int{"CN": 0}, []fixturePrefix{
 		{cidr: "8.8.8.0/24", values: []string{"美国", "", "", "", "", "", "US", "NA"}},
